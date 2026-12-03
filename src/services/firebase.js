@@ -1,4 +1,5 @@
 import { initializeApp } from "firebase/app";
+const normalizeEmail = (email) => email.trim().toLowerCase();
 import {
   getAuth,
   createUserWithEmailAndPassword,
@@ -9,6 +10,8 @@ import {
   updateProfile,
   sendPasswordResetEmail,
   onAuthStateChanged,
+  sendEmailVerification,
+  reload,
 } from "firebase/auth";
 
 const firebaseConfig = {
@@ -27,9 +30,12 @@ const googleProvider = new GoogleAuthProvider();
 
 /* ── Sign up with email + password ─────────────────────────── */
 export const signUpWithEmail = async (firstName, lastName, email, password) => {
-  const credential = await createUserWithEmailAndPassword(auth, email, password);
+  const credential = await createUserWithEmailAndPassword(
+    auth,
+    normalizeEmail(email),
+    password
+  );
 
-  // attach display name immediately so user object has it from the start
   await updateProfile(credential.user, {
     displayName: `${firstName} ${lastName}`,
   });
@@ -39,7 +45,12 @@ export const signUpWithEmail = async (firstName, lastName, email, password) => {
 
 /* ── Sign in with email + password ─────────────────────────── */
 export const signInWithEmail = async (email, password) => {
-  const credential = await signInWithEmailAndPassword(auth, email, password);
+  const credential = await signInWithEmailAndPassword(
+    auth,
+    normalizeEmail(email),
+    password
+  );
+
   return credential.user;
 };
 
@@ -56,7 +67,16 @@ export const logOut = async () => {
 
 /* ── Forgot password ─────────────────────────────────────────── */
 export const resetPassword = async (email) => {
-  await sendPasswordResetEmail(auth, email);
+  await sendPasswordResetEmail(auth, normalizeEmail(email));
+};
+
+export const sendVerificationEmail = async (user) => {
+  await sendEmailVerification(user);
+};
+
+export const refreshAuthUser = async (user) => {
+  await reload(user);
+  return user;
 };
 
 /* ── Auth state listener (used in AuthContext) ───────────────── */

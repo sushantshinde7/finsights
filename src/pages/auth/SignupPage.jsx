@@ -75,8 +75,16 @@ export default function SignupPage() {
 
     setLoading(true);
     try {
-      await signup(form.firstName, form.lastName, form.email, form.password);
-      navigate(ROUTES.DASHBOARD);
+      const { verificationEmailSent } = await signup(
+        form.firstName,
+        form.lastName,
+        form.email,
+        form.password,
+      );
+
+      navigate(ROUTES.DASHBOARD, {
+        state: { verificationEmailSent },
+      });
     } catch (err) {
       setServerError(firebaseError(err.code));
     } finally {
@@ -115,8 +123,8 @@ export default function SignupPage() {
             </motion.h2>
 
             <motion.p variants={fadeUp}>
-              Track expenses, manage budgets, and understand where your money goes
-              with clear insights.
+              Track expenses, manage budgets, and understand where your money
+              goes with clear insights.
             </motion.p>
 
             <ul className="auth-features">
@@ -347,7 +355,11 @@ export default function SignupPage() {
               </AnimatePresence>
             </div>
 
-            <button className="auth-btn-primary" type="submit" disabled={loading}>
+            <button
+              className="auth-btn-primary"
+              type="submit"
+              disabled={loading}
+            >
               {loading ? "Creating account…" : "Create account"}
             </button>
           </form>
