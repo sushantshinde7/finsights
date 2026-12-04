@@ -9,7 +9,7 @@ import { ROUTES } from "../../routes/routes";
 
 import AccountMenu from "./AccountMenu";
 
-const Navbar = ({ sidebarOpen, setSidebarOpen, toggleRef }) => {
+const Navbar = ({ sidebarOpen, setSidebarOpen, toggleRef, onVerifyEmail }) => {
   const { theme, toggleTheme } = useTheme();
   const { isAuthenticated } = useAuth();
 
@@ -41,7 +41,7 @@ const Navbar = ({ sidebarOpen, setSidebarOpen, toggleRef }) => {
 
       <div className="navbar-right">
         {isAuthenticated ? (
-          <AccountMenu />
+          <AccountMenu onVerifyEmail={onVerifyEmail} />
         ) : (
           <Link to={ROUTES.LOGIN} className="nav-login-btn">
             <span className="nav-login-icon" aria-hidden="true">
