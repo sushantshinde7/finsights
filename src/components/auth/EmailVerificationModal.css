@@ -1,0 +1,265 @@
+
+/* =========================
+   OVERLAY
+========================= */
+
+.email-verification-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  padding: 24px;
+
+  background: var(--color-overlay);
+  backdrop-filter: blur(6px);
+}
+
+/* =========================
+   MODAL
+========================= */
+
+.email-verification-modal {
+  width: min(460px, 100%);
+  position: relative;
+
+  padding: 28px;
+
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 20px;
+
+  box-shadow:
+    0 24px 60px rgba(0, 0, 0, 0.15),
+    0 8px 24px rgba(0, 0, 0, 0.08);
+}
+
+/* =========================
+   CLOSE BUTTON
+========================= */
+
+.email-verification-close {
+  position: absolute;
+  top: 0;
+  right: 0;
+
+  width: 47px;
+  height: 47px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  border: none;
+  border-left: 1px solid var(--color-border);
+  border-bottom: 1px solid var(--color-border);
+
+  background: var(--color-surface-muted);
+  color: var(--color-text-secondary);
+
+  font-size: 18px;
+  font-weight: 600;
+
+  cursor: pointer;
+
+  border-top-right-radius: 20px;
+  border-bottom-left-radius: 14px;
+
+  transition:
+    background 0.15s ease,
+    color 0.15s ease;
+}
+
+.email-verification-close:hover {
+  background: var(--color-border);
+  color: var(--color-text-primary);
+}
+
+.email-verification-close:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: -2px;
+}
+
+/* =========================
+   CONTENT
+========================= */
+
+.email-verification-icon {
+  width: 52px;
+  height: 52px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  margin-bottom: 18px;
+
+  border-radius: 14px;
+
+  background: var(--color-primary-light);
+  color: var(--color-primary);
+
+  font-size: 25px;
+  font-weight: 700;
+}
+
+.email-verification-icon--verified {
+  background: rgba(34, 197, 94, 0.12);
+  color: #16a34a;
+}
+
+.email-verification-title {
+  margin-bottom: 10px;
+
+  color: var(--color-text-primary);
+
+  font-size: 1.35rem;
+  font-weight: 700;
+}
+
+.email-verification-description {
+  margin-bottom: 20px;
+
+  color: var(--color-text-secondary);
+  line-height: 1.6;
+}
+
+/* =========================
+   EMAIL ADDRESS
+========================= */
+
+.email-verification-address {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+
+  padding: 13px 15px;
+  margin-bottom: 14px;
+
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+
+  background: var(--color-surface-muted);
+
+  overflow-wrap: anywhere;
+}
+
+.email-verification-address-label {
+  color: var(--color-text-secondary);
+  font-size: 0.82rem;
+}
+
+.email-verification-address strong {
+  color: var(--color-text-primary);
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+.email-verification-hint {
+  margin-bottom: 20px;
+
+  color: var(--color-text-secondary);
+  font-size: 0.88rem;
+  line-height: 1.55;
+}
+
+/* =========================
+   FEEDBACK
+========================= */
+
+.email-verification-feedback {
+  padding: 11px 13px;
+  margin-bottom: 18px;
+
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+
+  font-size: 0.88rem;
+  line-height: 1.5;
+}
+
+.email-verification-feedback--success {
+  background: rgba(34, 197, 94, 0.08);
+  border-color: rgba(34, 197, 94, 0.25);
+  color: #16a34a;
+}
+
+.email-verification-feedback--error {
+  background: rgba(239, 68, 68, 0.08);
+  border-color: rgba(239, 68, 68, 0.25);
+  color: #dc2626;
+}
+
+.email-verification-feedback--info {
+  background: var(--color-surface-muted);
+  color: var(--color-text-secondary);
+}
+
+/* =========================
+   ACTIONS
+========================= */
+
+.email-verification-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.email-verification-btn {
+  min-height: 43px;
+  width: 100%;
+
+  padding: 0 18px;
+
+  border-radius: 10px;
+
+  font-size: 0.93rem;
+  font-weight: 600;
+
+  cursor: pointer;
+
+  transition:
+    background 0.15s ease,
+    border-color 0.15s ease,
+    opacity 0.15s ease;
+}
+
+.email-verification-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.email-verification-btn--primary {
+  border: none;
+
+  background: var(--color-primary);
+  color: white;
+}
+
+.email-verification-btn--primary:hover:not(:disabled) {
+  background: var(--color-primary-hover);
+}
+
+.email-verification-btn--secondary {
+  border: 1px solid var(--color-border);
+
+  background: var(--color-surface);
+  color: var(--color-text-primary);
+}
+
+.email-verification-btn--secondary:hover:not(:disabled) {
+  background: var(--color-surface-muted);
+}
+
+/* =========================
+   MOBILE
+========================= */
+
+@media (max-width: 480px) {
+  .email-verification-modal {
+    padding: 22px;
+  }
+}

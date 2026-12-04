@@ -1,0 +1,202 @@
+
+.email-verification-banner {
+  flex-shrink: 0;
+  min-height: 46px;
+  padding: 7px 20px;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+
+  background: var(--color-surface);
+  border-bottom: 1px solid var(--color-border);
+
+  /* Subtle verification reminder treatment */
+  box-shadow: inset 3px 0 0 #d99a32;
+}
+
+.verification-banner-content {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.verification-status {
+  flex-shrink: 0;
+
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+
+  padding: 4px 8px;
+  border-radius: 6px;
+
+  background: rgba(217, 154, 50, 0.12);
+  color: #c58a27;
+
+  font-size: 0.75rem;
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+.verification-status-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.verification-banner-message {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+
+  color: var(--color-text-secondary);
+  font-size: 0.8rem;
+}
+
+.verification-banner-actions {
+  flex-shrink: 0;
+
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.verification-check-btn,
+.verification-verify-btn,
+.verification-dismiss-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+
+  border: none;
+  cursor: pointer;
+  font: inherit;
+  white-space: nowrap;
+
+  transition:
+    background 0.18s ease,
+    color 0.18s ease,
+    transform 0.15s ease;
+}
+
+.verification-check-btn {
+  padding: 6px 4px;
+  background: transparent;
+  color: var(--color-text-secondary);
+  font-size: 0.78rem;
+  font-weight: 550;
+}
+
+.verification-check-btn:hover:not(:disabled) {
+  color: var(--color-text-primary);
+}
+
+.verification-check-btn:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+
+.verification-verify-btn {
+  padding: 7px 12px;
+  border-radius: 6px;
+
+  background: var(--color-primary);
+  color: #fff;
+
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+.verification-verify-btn:hover {
+  background: var(--color-primary-hover);
+}
+
+.verification-dismiss-btn {
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+
+  background: transparent;
+  color: var(--color-text-muted);
+}
+
+.verification-dismiss-btn:hover {
+  background: var(--color-primary-light);
+  color: var(--color-text-primary);
+}
+
+.verification-check-btn:focus-visible,
+.verification-verify-btn:focus-visible,
+.verification-dismiss-btn:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+.verification-spinner {
+  animation: verificationSpin 0.8s linear infinite;
+}
+
+@keyframes verificationSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Mobile / tablet */
+@media (max-width: 768px) {
+  .email-verification-banner {
+    padding: 8px 12px;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .verification-banner-content {
+    flex: 1;
+    gap: 8px;
+  }
+
+  .verification-banner-message {
+    font-size: 0.75rem;
+  }
+
+  .verification-banner-actions {
+    gap: 8px;
+  }
+}
+
+@media (max-width: 480px) {
+  .email-verification-banner {
+    padding: 8px 10px;
+  }
+
+  .verification-banner-content {
+    width: 100%;
+  }
+
+  .verification-banner-message {
+    white-space: normal;
+  }
+
+  .verification-banner-actions {
+    width: 100%;
+    justify-content: flex-end;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .verification-spinner {
+    animation: none;
+  }
+
+  .verification-check-btn,
+  .verification-verify-btn,
+  .verification-dismiss-btn {
+    transition: none;
+  }
+}
