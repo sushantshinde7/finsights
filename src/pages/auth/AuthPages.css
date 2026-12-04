@@ -135,6 +135,36 @@
     0 4px 12px rgba(0, 0, 0, 0.04);
 }
 
+
+
+.auth-verification-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+
+  padding: 10px 12px;
+  margin-top: -6px;
+
+  border: 1px solid var(--color-border);
+  border-radius: 9px;
+
+  background: var(--color-surface-muted);
+  color: var(--color-text-secondary);
+
+  font-size: 0.8rem;
+  line-height: 1.45;
+}
+
+.auth-verification-note-icon {
+  flex-shrink: 0;
+  color: var(--color-primary);
+  font-size: 0.95rem;
+}
+
+.auth-verification-note p {
+  margin: 0;
+}
+
 /* =========================
    CARD HEADER
 ========================= */

@@ -1,15 +1,59 @@
-import { Wallet, ArrowUpRight, ArrowDownRight, ArrowRight, PiggyBank } from "lucide-react";
-import { Link } from "react-router-dom";
+import {
+  Wallet,
+  ArrowUpRight,
+  ArrowDownRight,
+  ArrowRight,
+  PiggyBank,
+  X,
+} from "lucide-react";
+import { Link, useLocation, useNavigate } from "react-router-dom";
+import { useEffect, useState } from "react";
 import { motion, AnimatePresence, MotionConfig } from "framer-motion";
 import StatCard from "./components/StatCard";
 import BalanceChart from "./components/BalanceChart";
 import ExpenseChart from "./components/ExpenseChart";
 import { useTransactions } from "../../context/TransactionContext";
 import { ROUTES } from "../../routes/routes";
-import { fadeUp, fadeIn, staggerContainer, viewportOnce } from "../../lib/motion";
+import {
+  fadeUp,
+  fadeIn,
+  staggerContainer,
+  viewportOnce,
+} from "../../lib/motion";
 import "./DashboardPage.css";
 
 export default function DashboardPage() {
+  const location = useLocation();
+  const navigate = useNavigate();
+
+  const [signupNotice, setSignupNotice] = useState(null);
+
+  useEffect(() => {
+    const verificationEmailSent = location.state?.verificationEmailSent;
+
+    if (typeof verificationEmailSent !== "boolean") return;
+
+    setSignupNotice(
+      verificationEmailSent
+        ? {
+            type: "success",
+            message:
+              "Your account has been created and a verification link has been sent to your email. Please check your inbox.",
+          }
+        : {
+            type: "warning",
+            message:
+              "Your account has been created, but we couldn't send the verification email. You can request another link using the verification reminder.",
+          },
+    );
+
+    // Consume navigation state so the notification doesn't reappear
+    // when the dashboard is refreshed or revisited.
+    navigate(`${location.pathname}${location.search}${location.hash}`, {
+      replace: true,
+      state: null,
+    });
+  }, [location, navigate]);
   const {
     transactions,
     income,
@@ -27,7 +71,7 @@ export default function DashboardPage() {
   const periodLabel = (() => {
     if (!transactions.length) return null;
     const latest = [...transactions].sort(
-      (a, b) => new Date(b.date) - new Date(a.date)
+      (a, b) => new Date(b.date) - new Date(a.date),
     )[0];
     return new Date(latest.date).toLocaleString("en-IN", {
       month: "long",
@@ -38,9 +82,8 @@ export default function DashboardPage() {
   /* ── Savings rate ────────────────────────────────────────────
      Shared by the insight line and the Savings Rate stat card.
   ────────────────────────────────────────────────────────────── */
-  const savingsRate = income > 0
-    ? Math.round(((income - expense) / income) * 100)
-    : 0;
+  const savingsRate =
+    income > 0 ? Math.round(((income - expense) / income) * 100) : 0;
 
   /* ── Quick insight ───────────────────────────────────────────
      One derived line from existing analytics, plus a tone so the
@@ -84,8 +127,8 @@ export default function DashboardPage() {
     ? insight.tone === "good"
       ? "Here's what got you here."
       : insight.tone === "bad" || insight.tone === "warning"
-      ? "Here's where it's showing up."
-      : "Here's the movement behind the numbers."
+        ? "Here's where it's showing up."
+        : "Here's the movement behind the numbers."
     : null;
 
   /* ── Balance card tone ────────────────────────────────────────
@@ -108,6 +151,28 @@ export default function DashboardPage() {
   return (
     <MotionConfig reducedMotion="user">
       <div className="dashboard">
+        <AnimatePresence>
+          {signupNotice && (
+            <motion.div
+              className={`dashboard-signup-notice dashboard-signup-notice--${signupNotice.type}`}
+              role={signupNotice.type === "warning" ? "alert" : "status"}
+              initial={{ opacity: 0, y: -8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -8 }}
+              transition={{ duration: 0.2 }}
+            >
+              <p>{signupNotice.message}</p>
+
+              <button
+                type="button"
+                onClick={() => setSignupNotice(null)}
+                aria-label="Dismiss notification"
+              >
+                <X size={16} />
+              </button>
+            </motion.div>
+          )}
+        </AnimatePresence>
 
         {/* PAGE HEADER — animates on mount, same treatment as the
         homepage hero, since this is above the fold on every load. */}
@@ -242,9 +307,16 @@ export default function DashboardPage() {
                 variants={staggerContainer(0.05, 0.1)}
               >
                 {recentTransactions.map((tx) => (
-                  <motion.div key={tx.id} className="recent-row" variants={fadeIn}>
+                  <motion.div
+                    key={tx.id}
+                    className="recent-row"
+                    variants={fadeIn}
+                  >
                     <div className="recent-row-left">
-                      <span className={`recent-dot recent-dot--${tx.type}`} aria-hidden="true" />
+                      <span
+                        className={`recent-dot recent-dot--${tx.type}`}
+                        aria-hidden="true"
+                      />
                       <div>
                         <span className="recent-category">{tx.category}</span>
                         <span className="recent-date">
@@ -257,7 +329,8 @@ export default function DashboardPage() {
                       </div>
                     </div>
                     <span className={`recent-amount recent-amount--${tx.type}`}>
-                      {tx.type === "income" ? "+" : "−"}₹{tx.amount.toLocaleString("en-IN")}
+                      {tx.type === "income" ? "+" : "−"}₹
+                      {tx.amount.toLocaleString("en-IN")}
                     </span>
                   </motion.div>
                 ))}
@@ -275,10 +348,10 @@ export default function DashboardPage() {
           variants={fadeIn}
         >
           <Link to={ROUTES.INSIGHTS} className="dashboard-footer-link">
-            View detailed financial insights <ArrowRight size={14} aria-hidden="true" />
+            View detailed financial insights{" "}
+            <ArrowRight size={14} aria-hidden="true" />
           </Link>
         </motion.div>
-
       </div>
     </MotionConfig>
   );

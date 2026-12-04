@@ -66,31 +66,40 @@ export default function SignupPage() {
   };
 
   const handleSubmit = async (e) => {
-    e.preventDefault();
-    const e2 = validate();
-    if (Object.keys(e2).length) {
-      setErrors(e2);
-      return;
-    }
+  e.preventDefault();
 
-    setLoading(true);
-    try {
-      const { verificationEmailSent } = await signup(
-        form.firstName,
-        form.lastName,
-        form.email,
-        form.password,
-      );
+  const e2 = validate();
 
-      navigate(ROUTES.DASHBOARD, {
-        state: { verificationEmailSent },
-      });
-    } catch (err) {
-      setServerError(firebaseError(err.code));
-    } finally {
-      setLoading(false);
-    }
-  };
+  if (Object.keys(e2).length) {
+    setErrors(e2);
+    return;
+  }
+
+  setLoading(true);
+
+  try {
+    const {
+      verificationEmailSent,
+      verificationEmailError,
+    } = await signup(
+      form.firstName,
+      form.lastName,
+      form.email,
+      form.password,
+    );
+
+    navigate(ROUTES.DASHBOARD, {
+      state: {
+        verificationEmailSent,
+        verificationEmailErrorCode: verificationEmailError?.code || null,
+      },
+    });
+  } catch (err) {
+    setServerError(firebaseError(err.code));
+  } finally {
+    setLoading(false);
+  }
+};
 
   const handleGoogle = async () => {
     setLoading(true);
@@ -147,6 +156,13 @@ export default function SignupPage() {
             <p className="auth-subtitle">Start tracking your finances today</p>
           </div>
 
+          <div className="auth-verification-note">
+            <span className="auth-verification-note-icon">✉</span>
+            <p>
+              We'll automatically send a verification link to your email after
+              you create your account.
+            </p>
+          </div>
           <AnimatePresence>
             {serverError && (
               <motion.div
