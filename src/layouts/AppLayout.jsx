@@ -1,3 +1,7 @@
+import { useAuth } from "../context/AuthContext";
+import EmailVerificationBanner from "../components/common/EmailVerificationBanner";
+import EmailVerificationModal from "../components/auth/EmailVerificationModal";
+
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Outlet, useLocation } from "react-router-dom";
 
@@ -18,6 +22,21 @@ const PAGE_TITLES = {
 
 const Layout = () => {
   const { pathname } = useLocation();
+
+  const { user, isAuthenticated, emailVerified } = useAuth();
+
+  const [verificationModalOpen, setVerificationModalOpen] = useState(false);
+  const [verificationBannerDismissed, setVerificationBannerDismissed] =
+    useState(false);
+
+  const showVerificationBanner =
+    isAuthenticated && !emailVerified && !verificationBannerDismissed;
+
+  // Reset temporary dismissal and modal state when the account changes.
+  useEffect(() => {
+    setVerificationBannerDismissed(false);
+    setVerificationModalOpen(false);
+  }, [user?.uid]);
 
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [isMobile, setIsMobile] = useState(
@@ -137,6 +156,7 @@ const Layout = () => {
         sidebarOpen={sidebarOpen}
         setSidebarOpen={setSidebarOpen}
         toggleRef={toggleRef}
+        onVerifyEmail={() => setVerificationModalOpen(true)}
       />
 
       <div className="layout-body">
@@ -156,19 +176,33 @@ const Layout = () => {
           <Sidebar closeSidebar={() => setSidebarOpen(false)} />
         </div>
 
-        <main
-          id="main-content"
-          ref={mainRef}
-          tabIndex={-1}
-          className="main-content"
-          inert={mainInert}
-          onScroll={handleMainScroll}
-        >
-          <div className="main-inner">
-            <Outlet />
-          </div>
-        </main>
+        <div className="main-area">
+          {showVerificationBanner && (
+            <EmailVerificationBanner
+              onVerify={() => setVerificationModalOpen(true)}
+              onDismiss={() => setVerificationBannerDismissed(true)}
+            />
+          )}
+
+          <main
+            id="main-content"
+            ref={mainRef}
+            tabIndex={-1}
+            className="main-content"
+            inert={mainInert}
+            onScroll={handleMainScroll}
+          >
+            <div className="main-inner">
+              <Outlet />
+            </div>
+          </main>
+        </div>
       </div>
+      {verificationModalOpen && (
+        <EmailVerificationModal
+          onClose={() => setVerificationModalOpen(false)}
+        />
+      )}
     </div>
   );
 };

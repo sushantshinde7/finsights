@@ -61,6 +61,21 @@
 }
 
 /* =========================
+   MAIN AREA
+   Banner + independently scrollable main content
+========================= */
+
+.main-area {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+
+  display: flex;
+  flex-direction: column;
+}
+
+/* =========================
    MAIN CONTENT
    The scroller fills the available width (so its scrollbar sits at the
    window edge); .main-inner keeps the content capped and centered.
@@ -69,7 +84,9 @@
 .main-content {
   flex: 1;
   min-width: 0;
-  height: 100%;
+  min-height: 0;
+  /* Remove height: 100%; */
+
   overflow-y: auto;
   scrollbar-gutter: stable;
   padding: var(--space-6);
