@@ -6,13 +6,14 @@ import {
   PiggyBank,
   X,
 } from "lucide-react";
-import { Link, useLocation, useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { useEffect, useState } from "react";
 import { motion, AnimatePresence, MotionConfig } from "framer-motion";
 import StatCard from "./components/StatCard";
 import BalanceChart from "./components/BalanceChart";
 import ExpenseChart from "./components/ExpenseChart";
 import { useTransactions } from "../../context/TransactionContext";
+import { useAuth } from "../../context/AuthContext";
 import { ROUTES } from "../../routes/routes";
 import {
   fadeUp,
@@ -23,18 +24,17 @@ import {
 import "./DashboardPage.css";
 
 export default function DashboardPage() {
-  const location = useLocation();
-  const navigate = useNavigate();
+  const { verificationNotice, clearVerificationNotice } = useAuth();
 
   const [signupNotice, setSignupNotice] = useState(null);
 
+  // Show the signup verification result once, then consume it so it doesn't
+  // reappear when the dashboard is revisited.
   useEffect(() => {
-    const verificationEmailSent = location.state?.verificationEmailSent;
-
-    if (typeof verificationEmailSent !== "boolean") return;
+    if (!verificationNotice) return;
 
     setSignupNotice(
-      verificationEmailSent
+      verificationNotice.sent
         ? {
             type: "success",
             message:
@@ -47,13 +47,8 @@ export default function DashboardPage() {
           },
     );
 
-    // Consume navigation state so the notification doesn't reappear
-    // when the dashboard is refreshed or revisited.
-    navigate(`${location.pathname}${location.search}${location.hash}`, {
-      replace: true,
-      state: null,
-    });
-  }, [location, navigate]);
+    clearVerificationNotice();
+  }, [verificationNotice, clearVerificationNotice]);
   const {
     transactions,
     income,

@@ -1,4 +1,10 @@
-import { createContext, useContext, useEffect, useState } from "react";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useState,
+} from "react";
 import {
   auth,
   signUpWithEmail,
@@ -14,11 +20,50 @@ import PageLoader from "../components/common/PageLoader";
 
 const AuthContext = createContext();
 
+const VERIFICATION_COOLDOWN_SECONDS = 60;
+
+/* ── Resend cooldown storage ───────────────────────────────────
+   The cooldown end time is stored per account (keyed by uid) so it
+   survives a refresh and never leaks from one account to another.
+   This is only a UX guard — Firebase's own rate limit is the real one.
+────────────────────────────────────────────────────────────── */
+const cooldownKey = (uid) => `finsights:verification-cooldown:${uid}`;
+
+const readCooldown = (uid) => {
+  if (!uid) return 0;
+
+  try {
+    const until = Number(localStorage.getItem(cooldownKey(uid)));
+    if (!until) return 0;
+
+    return Math.max(Math.ceil((until - Date.now()) / 1000), 0);
+  } catch {
+    return 0;
+  }
+};
+
+const writeCooldown = (uid, seconds) => {
+  try {
+    localStorage.setItem(cooldownKey(uid), String(Date.now() + seconds * 1000));
+  } catch {
+    // Storage unavailable (private mode, quota) — the in-memory timer still works.
+  }
+};
+
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null); // Firebase user object or null
   const [loading, setLoading] = useState(true); // true while Firebase checks session
   const [emailVerified, setEmailVerified] = useState(false);
   const [verificationCooldown, setVerificationCooldown] = useState(0);
+
+  // Result of the verification email sent during signup. The dashboard reads
+  // it from here (not from navigation state) so it survives the GuestRoute
+  // redirect that fires as soon as the account exists.
+  const [verificationNotice, setVerificationNotice] = useState(null);
+
+  // Firebase mutates the same user object (e.g. updateProfile, reload), so React
+  // can't see those changes. Bumping this forces consumers to re-read it.
+  const [, setUserRevision] = useState(0);
 
   /* ── Listen for auth state changes ─────────────────────────
      This fires once on app load (restores session automatically)
@@ -28,6 +73,9 @@ export function AuthProvider({ children }) {
     const unsubscribe = onAuthStateChanged(auth, (firebaseUser) => {
       setUser(firebaseUser);
       setEmailVerified(firebaseUser?.emailVerified ?? false);
+      // Cooldown belongs to the account: restore it for this user, clear it on logout.
+      setVerificationCooldown(readCooldown(firebaseUser?.uid));
+      if (!firebaseUser) setVerificationNotice(null);
       setLoading(false);
     });
 
@@ -44,6 +92,11 @@ export function AuthProvider({ children }) {
     return () => clearTimeout(timer);
   }, [verificationCooldown]);
 
+  const clearVerificationNotice = useCallback(
+    () => setVerificationNotice(null),
+    [],
+  );
+
   if (loading) {
     return <PageLoader />;
   }
@@ -53,39 +106,49 @@ export function AuthProvider({ children }) {
 
     await refreshAuthUser(user);
     setEmailVerified(user.emailVerified);
+    setUserRevision((revision) => revision + 1);
 
     return user;
   };
 
   /* ── Auth actions ───────────────────────────────────────────── */
   const signup = async (firstName, lastName, email, password) => {
-  const firebaseUser = await signUpWithEmail(
-    firstName,
-    lastName,
-    email,
-    password,
-  );
+    const firebaseUser = await signUpWithEmail(
+      firstName,
+      lastName,
+      email,
+      password,
+    );
 
-  setUser(firebaseUser);
-  setEmailVerified(firebaseUser.emailVerified);
+    setUser(firebaseUser);
+    setEmailVerified(firebaseUser.emailVerified);
+    // updateProfile ran on this same object after the auth listener fired, so
+    // re-render to pick up the display name straight away.
+    setUserRevision((revision) => revision + 1);
 
-  let verificationEmailSent = false;
-  let verificationEmailError = null;
+    let verificationEmailSent = false;
+    let verificationEmailError = null;
 
-  try {
-    await sendVerificationEmail(firebaseUser);
-    verificationEmailSent = true;
-    setVerificationCooldown(60);
-  } catch (error) {
-    verificationEmailError = error;
-  }
+    try {
+      await sendVerificationEmail(firebaseUser);
+      verificationEmailSent = true;
+      writeCooldown(firebaseUser.uid, VERIFICATION_COOLDOWN_SECONDS);
+      setVerificationCooldown(VERIFICATION_COOLDOWN_SECONDS);
+    } catch (error) {
+      verificationEmailError = error;
+    }
 
-  return {
-    user: firebaseUser,
-    verificationEmailSent,
-    verificationEmailError,
+    setVerificationNotice({
+      sent: verificationEmailSent,
+      errorCode: verificationEmailError?.code ?? null,
+    });
+
+    return {
+      user: firebaseUser,
+      verificationEmailSent,
+      verificationEmailError,
+    };
   };
-};
 
   const login = async (email, password) => {
     const firebaseUser = await signInWithEmail(email, password);
@@ -128,11 +191,12 @@ export function AuthProvider({ children }) {
     try {
       await sendVerificationEmail(user);
 
-      setVerificationCooldown(60);
+      writeCooldown(user.uid, VERIFICATION_COOLDOWN_SECONDS);
+      setVerificationCooldown(VERIFICATION_COOLDOWN_SECONDS);
 
       return {
         success: true,
-        cooldown: 60,
+        cooldown: VERIFICATION_COOLDOWN_SECONDS,
       };
     } catch (error) {
       return {
@@ -155,6 +219,8 @@ export function AuthProvider({ children }) {
     photoURL: user?.photoURL || null,
     emailVerified,
     verificationCooldown,
+    verificationNotice,
+    clearVerificationNotice,
 
     signup,
     login,

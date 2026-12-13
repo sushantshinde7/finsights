@@ -66,40 +66,28 @@ export default function SignupPage() {
   };
 
   const handleSubmit = async (e) => {
-  e.preventDefault();
+    e.preventDefault();
 
-  const e2 = validate();
+    const e2 = validate();
 
-  if (Object.keys(e2).length) {
-    setErrors(e2);
-    return;
-  }
+    if (Object.keys(e2).length) {
+      setErrors(e2);
+      return;
+    }
 
-  setLoading(true);
+    setLoading(true);
 
-  try {
-    const {
-      verificationEmailSent,
-      verificationEmailError,
-    } = await signup(
-      form.firstName,
-      form.lastName,
-      form.email,
-      form.password,
-    );
-
-    navigate(ROUTES.DASHBOARD, {
-      state: {
-        verificationEmailSent,
-        verificationEmailErrorCode: verificationEmailError?.code || null,
-      },
-    });
-  } catch (err) {
-    setServerError(firebaseError(err.code));
-  } finally {
-    setLoading(false);
-  }
-};
+    try {
+      // No navigate() here: once the account exists, GuestRoute redirects to the
+      // dashboard on its own. The verification-email result is delivered through
+      // AuthContext (verificationNotice), not through navigation state.
+      await signup(form.firstName, form.lastName, form.email, form.password);
+    } catch (err) {
+      setServerError(firebaseError(err.code));
+    } finally {
+      setLoading(false);
+    }
+  };
 
   const handleGoogle = async () => {
     setLoading(true);
