@@ -41,6 +41,16 @@
   white-space: nowrap;
 }
 
+/* Confirmation state — shown briefly after the email is verified */
+.email-verification-banner--verified {
+  box-shadow: inset 3px 0 0 #16a34a;
+}
+
+.verification-status--verified {
+  background: color-mix(in srgb, #22c55e 13%, transparent);
+  color: #16a34a;
+}
+
 .verification-status-dot {
   width: 6px;
   height: 6px;
