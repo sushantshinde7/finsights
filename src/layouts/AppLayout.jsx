@@ -29,14 +29,48 @@ const Layout = () => {
   const [verificationBannerDismissed, setVerificationBannerDismissed] =
     useState(false);
 
-  const showVerificationBanner =
-    isAuthenticated && !emailVerified && !verificationBannerDismissed;
+  // Set when the banner itself confirms verification, so the user sees a short
+  // "Email verified" message instead of the banner silently disappearing.
+  const [verificationConfirmed, setVerificationConfirmed] = useState(false);
 
-  // Reset temporary dismissal and modal state when the account changes.
-  useEffect(() => {
+  const showVerificationBanner =
+    isAuthenticated &&
+    !verificationBannerDismissed &&
+    (!emailVerified || verificationConfirmed);
+
+  // Adjust state while rendering (no effect, so no flash of the old state):
+  // reset everything when the account changes, and detect an unverified →
+  // verified flip that happened while the banner was on screen.
+  const uid = user?.uid ?? null;
+  const [prevUid, setPrevUid] = useState(uid);
+  const [prevVerified, setPrevVerified] = useState(emailVerified);
+
+  if (uid !== prevUid) {
+    setPrevUid(uid);
+    setPrevVerified(emailVerified);
     setVerificationBannerDismissed(false);
     setVerificationModalOpen(false);
-  }, [user?.uid]);
+    setVerificationConfirmed(false);
+  } else if (emailVerified !== prevVerified) {
+    setPrevVerified(emailVerified);
+
+    // If the modal is open it shows its own success state.
+    if (
+      emailVerified &&
+      !verificationModalOpen &&
+      !verificationBannerDismissed
+    ) {
+      setVerificationConfirmed(true);
+    }
+  }
+
+  // Keep the confirmation visible briefly, then let the banner go.
+  useEffect(() => {
+    if (!verificationConfirmed) return;
+
+    const timer = setTimeout(() => setVerificationConfirmed(false), 3000);
+    return () => clearTimeout(timer);
+  }, [verificationConfirmed]);
 
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [isMobile, setIsMobile] = useState(
@@ -179,6 +213,7 @@ const Layout = () => {
         <div className="main-area">
           {showVerificationBanner && (
             <EmailVerificationBanner
+              verified={emailVerified}
               onVerify={() => setVerificationModalOpen(true)}
               onDismiss={() => setVerificationBannerDismissed(true)}
             />
