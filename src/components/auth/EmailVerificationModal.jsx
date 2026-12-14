@@ -1,5 +1,5 @@
-
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { motion } from "framer-motion";
 import { useAuth } from "../../context/AuthContext";
 import { EASE } from "../../lib/motion";
@@ -34,6 +34,48 @@ export default function EmailVerificationModal({ onClose }) {
   const [checking, setChecking] = useState(false);
   const [isVerified, setIsVerified] = useState(emailVerified);
   const [feedback, setFeedback] = useState(null);
+
+  const panelRef = useRef(null);
+  const onCloseRef = useRef(onClose);
+
+  // Always call the latest onClose without re-running the dialog effect below.
+  useEffect(() => {
+    onCloseRef.current = onClose;
+  });
+
+  /* ── Dialog behaviour: focus, Escape, inert background ─────────
+     - Focus moves into the dialog on open and returns to whatever
+       opened it on close.
+     - Escape closes it.
+     - The app (#root) is made inert while open, so Tab, clicks and
+       screen readers can't reach the page behind. The dialog is
+       portalled to <body>, outside #root, so it stays interactive.
+  ────────────────────────────────────────────────────────────── */
+  useEffect(() => {
+    const trigger = document.activeElement;
+    const appRoot = document.getElementById("root");
+
+    appRoot?.setAttribute("inert", "");
+    panelRef.current?.focus({ preventScroll: true });
+
+    const handleKeyDown = (event) => {
+      if (event.key === "Escape") onCloseRef.current();
+    };
+
+    document.addEventListener("keydown", handleKeyDown);
+
+    return () => {
+      document.removeEventListener("keydown", handleKeyDown);
+      appRoot?.removeAttribute("inert"); // must be removed before focusing
+
+      // The trigger may be gone (e.g. the account menu closed); fall back to the page.
+      if (trigger instanceof HTMLElement && trigger.isConnected) {
+        trigger.focus({ preventScroll: true });
+      } else {
+        document.getElementById("main-content")?.focus({ preventScroll: true });
+      }
+    };
+  }, []);
 
   const handleSendVerification = async () => {
     setSending(true);
@@ -102,22 +144,29 @@ export default function EmailVerificationModal({ onClose }) {
     }
   };
 
-  return (
+  // A cooldown means a link was sent moments ago (e.g. during signup).
+  const linkAlreadySent =
+    verificationCooldown > 0 || feedback?.type === "success";
+
+  return createPortal(
     <motion.div
       className="email-verification-overlay"
-      onClick={onClose}
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="email-verification-title"
-      aria-describedby="email-verification-description"
+      onClick={(event) => {
+        if (event.target === event.currentTarget) onClose();
+      }}
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
       transition={{ duration: 0.2 }}
     >
       <motion.div
+        ref={panelRef}
         className="email-verification-modal"
-        onClick={(event) => event.stopPropagation()}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="email-verification-title"
+        aria-describedby="email-verification-description"
+        tabIndex={-1}
         initial={{ opacity: 0, scale: 0.96, y: 8 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
         exit={{ opacity: 0, scale: 0.96, y: 8 }}
@@ -158,7 +207,9 @@ export default function EmailVerificationModal({ onClose }) {
           <>
             <div className="email-verification-address">
               <span className="email-verification-address-label">
-                Verification link will be sent to
+                {linkAlreadySent
+                  ? "Verification link sent to"
+                  : "Verification link will be sent to"}
               </span>
               <strong>{email}</strong>
             </div>
@@ -201,7 +252,7 @@ export default function EmailVerificationModal({ onClose }) {
                   ? "Sending..."
                   : verificationCooldown > 0
                     ? `Resend available in ${verificationCooldown}s`
-                    : feedback?.type === "success"
+                    : linkAlreadySent
                       ? "Resend verification email"
                       : "Send verification email"}
               </button>
@@ -218,6 +269,7 @@ export default function EmailVerificationModal({ onClose }) {
           )}
         </div>
       </motion.div>
-    </motion.div>
+    </motion.div>,
+    document.body,
   );
 }

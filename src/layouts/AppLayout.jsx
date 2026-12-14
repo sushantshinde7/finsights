@@ -8,7 +8,7 @@ import { Outlet, useLocation } from "react-router-dom";
 import Navbar from "./components/Navbar";
 import Sidebar from "./components/Sidebar";
 import { ROUTES } from "../routes/routes";
-
+import { AnimatePresence } from "framer-motion";
 import "./AppLayout.css";
 
 const MOBILE_QUERY = "(max-width: 768px)"; // same breakpoint as AppLayout.css
@@ -233,11 +233,14 @@ const Layout = () => {
           </main>
         </div>
       </div>
-      {verificationModalOpen && (
-        <EmailVerificationModal
-          onClose={() => setVerificationModalOpen(false)}
-        />
-      )}
+      <AnimatePresence>
+        {verificationModalOpen && (
+          <EmailVerificationModal
+            key="email-verification-modal"
+            onClose={() => setVerificationModalOpen(false)}
+          />
+        )}
+      </AnimatePresence>
     </div>
   );
 };

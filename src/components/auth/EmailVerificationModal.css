@@ -37,6 +37,11 @@
     0 8px 24px rgba(0, 0, 0, 0.08);
 }
 
+/* Programmatic focus lands on the panel; don't draw a ring around the whole card */
+.email-verification-modal:focus {
+  outline: none;
+}
+
 /* =========================
    CLOSE BUTTON
 ========================= */
