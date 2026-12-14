@@ -32,7 +32,7 @@ export default function EmailVerificationModal({ onClose }) {
 
   const [sending, setSending] = useState(false);
   const [checking, setChecking] = useState(false);
-  const [isVerified, setIsVerified] = useState(emailVerified);
+  const isVerified = emailVerified;
   const [feedback, setFeedback] = useState(null);
 
   const panelRef = useRef(null);
@@ -95,8 +95,7 @@ export default function EmailVerificationModal({ onClose }) {
           message: `Please wait ${result.cooldown} seconds before requesting another email.`,
         });
       } else if (result.reason === "already-verified") {
-        const refreshedUser = await refreshUser();
-        setIsVerified(Boolean(refreshedUser?.emailVerified));
+        await refreshUser();
       } else if (result.reason === "error") {
         setFeedback({
           type: "error",
@@ -125,9 +124,7 @@ export default function EmailVerificationModal({ onClose }) {
     try {
       const refreshedUser = await refreshUser();
 
-      if (refreshedUser?.emailVerified) {
-        setIsVerified(true);
-      } else {
+      if (!refreshedUser?.emailVerified) {
         setFeedback({
           type: "info",
           message:
@@ -137,7 +134,8 @@ export default function EmailVerificationModal({ onClose }) {
     } catch {
       setFeedback({
         type: "error",
-        message: "We couldn't check your verification status. Please try again.",
+        message:
+          "We couldn't check your verification status. Please try again.",
       });
     } finally {
       setChecking(false);

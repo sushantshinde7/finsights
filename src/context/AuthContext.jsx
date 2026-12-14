@@ -91,7 +91,46 @@ export function AuthProvider({ children }) {
 
     return () => clearTimeout(timer);
   }, [verificationCooldown]);
+  
+    /* ── Auto-detect verification ──────────────────────────────────
+     If the user verified in another tab or on their phone, pick it up
+     when they return to this tab, and once on startup (the restored
+     session can hold a stale emailVerified value).
+  ────────────────────────────────────────────────────────────── */
+  useEffect(() => {
+    if (!user || emailVerified) return;
 
+    let inFlight = false;
+
+    const checkVerification = async () => {
+      if (inFlight || document.visibilityState !== "visible") return;
+      inFlight = true;
+
+      try {
+        await refreshAuthUser(user);
+
+        if (user.emailVerified) {
+          setEmailVerified(true);
+          setUserRevision((revision) => revision + 1);
+        }
+      } catch {
+        // Offline or transient error: the manual check still works.
+      } finally {
+        inFlight = false;
+      }
+    };
+
+    checkVerification();
+
+    document.addEventListener("visibilitychange", checkVerification);
+    window.addEventListener("focus", checkVerification);
+
+    return () => {
+      document.removeEventListener("visibilitychange", checkVerification);
+      window.removeEventListener("focus", checkVerification);
+    };
+  }, [user, emailVerified]);
+  
   const clearVerificationNotice = useCallback(
     () => setVerificationNotice(null),
     [],

@@ -71,7 +71,10 @@ export const resetPassword = async (email) => {
 };
 
 export const sendVerificationEmail = async (user) => {
-  await sendEmailVerification(user);
+  await sendEmailVerification(user, {
+    url: `${window.location.origin}/dashboard`,
+    handleCodeInApp: false,
+  });
 };
 
 export const refreshAuthUser = async (user) => {
