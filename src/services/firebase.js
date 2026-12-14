@@ -1,5 +1,4 @@
 import { initializeApp } from "firebase/app";
-const normalizeEmail = (email) => email.trim().toLowerCase();
 import {
   getAuth,
   createUserWithEmailAndPassword,
@@ -27,6 +26,7 @@ const app        = initializeApp(firebaseConfig);
 export const auth = getAuth(app);
 
 const googleProvider = new GoogleAuthProvider();
+const normalizeEmail = (email) => email.trim().toLowerCase();
 
 /* ── Sign up with email + password ─────────────────────────── */
 export const signUpWithEmail = async (firstName, lastName, email, password) => {

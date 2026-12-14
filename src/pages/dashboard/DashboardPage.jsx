@@ -7,7 +7,6 @@ import {
   X,
 } from "lucide-react";
 import { Link } from "react-router-dom";
-import { useEffect, useState } from "react";
 import { motion, AnimatePresence, MotionConfig } from "framer-motion";
 import StatCard from "./components/StatCard";
 import BalanceChart from "./components/BalanceChart";
@@ -24,31 +23,22 @@ import {
 import "./DashboardPage.css";
 
 export default function DashboardPage() {
-  const { verificationNotice, clearVerificationNotice } = useAuth();
+   const { verificationNotice, clearVerificationNotice } = useAuth();
 
-  const [signupNotice, setSignupNotice] = useState(null);
-
-  // Show the signup verification result once, then consume it so it doesn't
-  // reappear when the dashboard is revisited.
-  useEffect(() => {
-    if (!verificationNotice) return;
-
-    setSignupNotice(
-      verificationNotice.sent
-        ? {
-            type: "success",
-            message:
-              "Your account has been created and a verification link has been sent to your email. Please check your inbox.",
-          }
-        : {
-            type: "warning",
-            message:
-              "Your account has been created, but we couldn't send the verification email. You can request another link using the verification reminder.",
-          },
-    );
-
-    clearVerificationNotice();
-  }, [verificationNotice, clearVerificationNotice]);
+  // Derived straight from context during render: no local state, no effect.
+  const signupNotice = !verificationNotice
+    ? null
+    : verificationNotice.sent
+      ? {
+          type: "success",
+          message:
+            "Your account has been created and a verification link has been sent to your email. Please check your inbox.",
+        }
+      : {
+          type: "warning",
+          message:
+            "Your account has been created, but we couldn't send the verification email. You can request another link using the verification reminder.",
+        };
   const {
     transactions,
     income,
@@ -160,7 +150,7 @@ export default function DashboardPage() {
 
               <button
                 type="button"
-                onClick={() => setSignupNotice(null)}
+                onClick={() => clearVerificationNotice()}
                 aria-label="Dismiss notification"
               >
                 <X size={16} />
